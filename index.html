@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>G12 閃光濾鏡</title>
+<title>CCD 閃光濾鏡</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -95,8 +95,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 </head>
 <body>
 <header class="top">
-<h1>G12 閃光濾鏡</h1>
-<p class="lede">CCD 相機直打閃光燈的味道：主體亮白、背景壓暗、冷調青藍、數位銳利、雜訊顆粒，再加上橘色日期戳記。</p>
+<h1>CCD 閃光濾鏡</h1>
+<p class="lede">仿 Canon G7X2、G12 隨身機打閃光燈的味道。選風格、調濾鏡強度，加上橘色日期戳記，存回相簿。</p>
 </header>
 
 <main class="wrap">
@@ -109,7 +109,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 <div class="busy" id="busy" hidden>處理中…</div>
 </div>
 <div class="camrow">
-<span><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M8.5 0 1 9h5l-1.5 7L13 6.5H8L8.5 0z" fill="#c9c8c4"/></svg><span id="note">範例照片・點照片移動閃光</span></span>
+<span><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M8.5 0 1 9h5l-1.5 7L13 6.5H8L8.5 0z" fill="#c9c8c4"/></svg><span id="note">範例照片</span></span>
 <span class="num" id="sizeTag"></span>
 </div>
 </div>
@@ -139,7 +139,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 <div class="tune"><h2>微調 <small id="tuneTag"></small></h2><button class="link" id="reset" type="button">重設</button></div>
 <div class="sliders" id="sliders"></div>
-<p class="hint">閃光位置對準臉或主體效果最好。存檔最長邊 2400px，JPG 格式。設定會記在這支手機上。</p>
+<p class="hint">G7X2 是整張照片一起調色；G12 和其他風格有閃光燈打亮，點照片對準臉或主體效果最好。想更濃可以把強度拉到 200%。存檔最長邊 2400px，設定會記在這支手機上。</p>
 </section>
 </main>
 
@@ -165,23 +165,38 @@ const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));
 
 const S=[
+ ['amt','濾鏡強度',0,2,.01],
  ['flash','閃光強度',0,1,.01],['radius','閃光範圍',.2,.9,.01],['dark','背景壓暗',0,.85,.01],
  ['contrast','對比',.8,1.6,.01],['sat','飽和度',.5,1.6,.01],['temp','色溫（冷 ↔ 暖）',-1,1,.01],
- ['cyan','CCD 青藍偏色',0,1,.01],['bloom','柔光暈',0,1,.01],['sharp','數位銳利',0,1.5,.01],['grain','雜訊顆粒',0,1,.01]];
+ ['cyan','CCD 青藍偏色',0,1,.01],['bloom','柔光暈',0,1,.01]];
+const N0={amt:1,flash:0,radius:.5,dark:0,contrast:1,sat:1,temp:0,cyan:0,bloom:0};
 const PRE=[
- {id:'g12',name:'G12 經典閃光',p:{flash:.55,radius:.5,dark:.45,contrast:1.22,sat:1.12,temp:-.22,cyan:.55,bloom:.3,sharp:.7,grain:.35}},
- {id:'night',name:'夜晚直閃',p:{flash:.75,radius:.4,dark:.78,contrast:1.3,sat:1.08,temp:-.12,cyan:.6,bloom:.45,sharp:.6,grain:.55}},
- {id:'cool',name:'冷白肌',p:{flash:.62,radius:.58,dark:.3,contrast:1.12,sat:.92,temp:-.5,cyan:.45,bloom:.45,sharp:.45,grain:.25}},
- {id:'warm',name:'暖調復古',p:{flash:.45,radius:.55,dark:.42,contrast:1.15,sat:1,temp:.38,cyan:.15,bloom:.3,sharp:.4,grain:.55}},
- {id:'dream',name:'柔焦夢幻',p:{flash:.5,radius:.62,dark:.35,contrast:1,sat:1.05,temp:-.15,cyan:.35,bloom:.85,sharp:.1,grain:.3}}];
+ {id:'g7x2',name:'G7X2 閃光',look:'g7x2',p:{...N0}},
+ {id:'g12',name:'G12 閃光',look:'g12',p:{...N0,radius:.26,dark:.33}},
+ {id:'night',name:'夜晚直閃',look:'',p:{...N0,flash:.75,radius:.4,dark:.78,contrast:1.3,sat:1.08,temp:-.12,cyan:.6,bloom:.45}},
+ {id:'cool',name:'冷白肌',look:'',p:{...N0,flash:.62,radius:.58,dark:.3,contrast:1.12,sat:.92,temp:-.5,cyan:.45,bloom:.45}},
+ {id:'warm',name:'暖調復古',look:'',p:{...N0,flash:.45,radius:.55,dark:.42,contrast:1.15,sat:1,temp:.38,cyan:.15,bloom:.3}},
+ {id:'dream',name:'柔焦夢幻',look:'',p:{...N0,flash:.5,radius:.62,dark:.35,contrast:1,sat:1.05,temp:-.15,cyan:.35,bloom:.85}}];
 
-const KEY='g12flash.v1';
-let st={preset:'g12',last:'g12',P:{...PRE[0].p},on:true,fmt:'y'};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.P)st={...st,...s,P:{...PRE[0].p,...s.P}}}catch(e){}
+/* Looks measured from Meitu results on a reference photo: colour matrix [const,R,G,B -> r,g,b] + tone-curve offsets.
+   G7X2 is a pure colour grade; G12 is a colour grade plus a flash falloff (dark .33 around the flash point, radius .26). */
+const LOOKS={
+ g7x2:{M:[-0.0075,-0.0009,-0.0041,1.0412,0.0472,0.0768,0.0144,0.9550,-0.0053,0.0217,0.0799,1.0290],x0:-0.1,
+  C:[0.0039,0.0035,0.0022,-0.0002,-0.0027,-0.0044,-0.0043,-0.0034,-0.0025,-0.0015,-0.0002,0.0019,0.0038,0.0050,0.0047,0.0035,0.0014,-0.0016,-0.0062,-0.0130,-0.0248,-0.0443,-0.0630,-0.0780,-0.0826,-0.0826,-0.0826,-0.0826,-0.0826]},
+ g12:{M:[-0.0252,-0.0185,-0.0182,1.4483,0.3048,0.2803,-0.1603,0.9125,-0.3543,-0.3598,-0.2018,1.2757],x0:-0.2,
+  C:[0.0173,0.0173,0.0165,0.0134,0.0081,0.0054,0.0065,0.0093,0.0120,0.0115,0.0042,-0.0085,-0.0179,-0.0173,-0.0095,0.0039,0.0159,0.0188,0.0198,0.0229,0.0260,0.0289,0.0321,0.0382,0.0497,0.0645,0.0765,0.0840,0.0863,0.0853,0.0853,0.0853,0.0853,0.0853,0.0853,0.0853,0.0853]}};
+/* bake each curve into a lookup table over -0.2..1.6 (step .001) */
+for(const k in LOOKS){const o=LOOKS[k],n=o.C.length,T=new Float32Array(1801);
+  for(let j=0;j<=1800;j++){const v=-.2+j/1000,t=Math.min(n-1,Math.max(0,(v-o.x0)/.05)),i=Math.min(n-2,Math.floor(t)),u=t-i;T[j]=v+o.C[i]+(o.C[i+1]-o.C[i])*u}
+  o.T=T}
+
+const KEY='flashfx.v3';
+let st={preset:'g7x2',last:'g7x2',look:'g7x2',P:{...PRE[0].p},on:true,fmt:'y'};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.P)st={...st,...s,P:{...N0,...s.P}}}catch(e){}
 let saveT=0;
 const store=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},300)};
 
-let src=null,srcURL='',B=null,Bs=null,TB=null,out=null,outS=null,fx=.5,fy=.6,dl=null,raf=0,needFull=false,fullT=0,cmpOn=false,ptT=0,thT=0;
+let src=null,srcURL='',B=null,Bs=null,TB=null,out=null,outS=null,fx=.5,fy=.6,dl=null,raf=0,needFull=false,fullT=0,cmpOn=false,ptT=0,thT=0,isSample=true;
 const view=$('view'),vx=view.getContext('2d'),pt=$('pt'),sCan=mk(2,2),sx=sCan.getContext('2d');
 
 function scaleTo(s,w,h){const c=mk(w,h),x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(s,0,0,w,h);return c}
@@ -192,15 +207,12 @@ function blurData(c,W,H,f){
   if(cur===c)cur=scaleTo(c,W,H);
   return cur.getContext('2d').getImageData(0,0,W,H).data;
 }
-function hash(a,b){let h=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296}
 function makeBuf(img,edge){
   const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.min(1,edge/Math.max(iw,ih));
   const W=Math.max(1,Math.round(iw*k)),H=Math.max(1,Math.round(ih*k));
   const c=mk(W,H),x=c.getContext('2d',{willReadFrequently:true});
   x.imageSmoothingQuality='high';x.drawImage(img,0,0,W,H);
-  const N=W*H,n0=new Int8Array(N),n1=new Int8Array(N),n2=new Int8Array(N),cell=Math.max(1,Math.round(Math.max(W,H)/1300));
-  for(let y=0,p=0;y<H;y++){const gy=(y/cell)|0;for(let xx=0;xx<W;xx++,p++){const gx=(xx/cell)|0;n0[p]=(hash(gx,gy)-.5)*254;n1[p]=(hash(gx+7919,gy)-.5)*254;n2[p]=(hash(gx,gy+104729)-.5)*254}}
-  return {W,H,canvas:c,src:x.getImageData(0,0,W,H).data,bl:blurData(c,W,H,16),sh:blurData(c,W,H,2),n0,n1,n2,fk:'',fm:null};
+  return {W,H,canvas:c,src:x.getImageData(0,0,W,H).data,bl:null,fk:'',fm:null};
 }
 /* flash falloff map, cached per buffer until the flash point or radius changes */
 function fmap(B,fx,fy,rad){
@@ -210,33 +222,47 @@ function fmap(B,fx,fy,rad){
   B.fk=key;B.fm=fm;return fm;
 }
 
-function render(B,P,o,fx,fy){
-  const N=B.W*B.H,s=B.src,bl=B.bl,sh=B.sh,n0=B.n0,n1=B.n1,n2=B.n2,d=o.data,k=1/255,fm=fmap(B,fx,fy,P.radius);
-  const fl=P.flash,fg=fl*.7,dk=P.dark,ct=P.contrast,blk=.015+Math.max(0,ct-1)*.1,ib=1/(1-blk),sa=P.sat,tp=P.temp*.07,cc=P.cyan,bm=P.bloom*.9,sp=P.sharp*1.3,gr=P.grain*.2/254;
+function render(B,P,o,fx,fy,look){
+  const N=B.W*B.H,s=B.src,d=o.data,k=1/255,LK=LOOKS[look]||null,LT=LK&&LK.T;
+  const fl=P.flash,fs=Math.min(1,fl*2),fg=fl*.7,dk=P.dark,ct=P.contrast,blk=.015*fs+Math.max(0,ct-1)*.1,ib=1/(1-blk),sa=P.sat,tp=P.temp*.07,cc=P.cyan,bm=P.bloom*.9,amt=P.amt;
+  const lit=fl>0||dk>0,fm=lit?fmap(B,fx,fy,P.radius):null;
+  if(bm&&!B.bl)B.bl=blurData(B.canvas,B.W,B.H,16);
+  const bl=B.bl,M=LK?LK.M:null;
+  const lt=v=>{let j=((v+.2)*1000)|0;j=j<0?0:j>1800?1800:j;return LT[j]};
   const sh1=v=>v>.82?.82+.18*(1-Math.exp(-(v-.82)/.18)):v<0?0:v;
   for(let p=0,i=0;p<N;p++,i+=4){
-    let r=s[i]*k,g=s[i+1]*k,b=s[i+2]*k;
-    if(sp){r+=sp*(r-sh[i]*k);g+=sp*(g-sh[i+1]*k);b+=sp*(b-sh[i+2]*k)}
-    /* flash: bright, cool, slightly washed-out where it lands; ambient falls off */
-    let L=.299*r+.587*g+.114*b;
-    const pq=L>.6?Math.min(1,(L-.6)/.38):0,pr=pq*pq*(3-2*pq);
-    const f=fm[p],m=(1-dk)+(dk+fg*(1-.75*pr))*f,fw=fl*f;
-    r*=m;g*=m;b*=m;
-    L=.299*r+.587*g+.114*b;
-    const q0=.32*fw;r+=(L-r)*q0-.03*fw;g+=(L-g)*q0;b+=(L-b)*q0+.035*fw;
-    if(L>.68){const q=Math.min(1,(L-.68)*1.6)*.6;r+=(L-r)*q;g+=(L-g)*q;b+=(L-b)*q}
-    r=sh1(r);g=sh1(g);b=sh1(b);
+    const r0=s[i]*k,g0=s[i+1]*k,b0=s[i+2]*k;
+    let r=r0,g=g0,b=b0;
+    if(LK){
+      r=lt(M[0]+M[3]*r0+M[6]*g0+M[9]*b0);g=lt(M[1]+M[4]*r0+M[7]*g0+M[10]*b0);b=lt(M[2]+M[5]*r0+M[8]*g0+M[11]*b0);
+      r=r<0?0:r>1?1:r;g=g<0?0:g>1?1:g;b=b<0?0:b>1?1:b;
+    }
+    const f=lit?fm[p]:0,fw=fl*f;let m=1;
+    if(lit){
+      /* flash: bright, cool, slightly washed-out where it lands; ambient falls off */
+      let L=.299*r+.587*g+.114*b;
+      const pq=L>.6?Math.min(1,(L-.6)/.38):0,pr=pq*pq*(3-2*pq);
+      m=(1-dk)+(dk+fg*(1-.75*pr))*f;
+      r*=m;g*=m;b*=m;
+      L=.299*r+.587*g+.114*b;
+      const q0=.32*fw;r+=(L-r)*q0-.03*fw;g+=(L-g)*q0;b+=(L-b)*q0+.035*fw;
+      if(L>.68){const q=Math.min(1,(L-.68)*1.6)*.6*fs;r+=(L-r)*q;g+=(L-g)*q;b+=(L-b)*q}
+      if(fs){r+=(sh1(r)-r)*fs;g+=(sh1(g)-g)*fs;b+=(sh1(b)-b)*fs}
+    }
     if(bm){
       const th=.45-.1*fw,br=Math.min(1,Math.max(0,bl[i]*k*m-th)*1.8),bg=Math.min(1,Math.max(0,bl[i+1]*k*m-th)*1.8),bb=Math.min(1,Math.max(0,bl[i+2]*k*m-th)*1.8);
+      r=r>1?1:r;g=g>1?1:g;b=b>1?1:b;
       r=1-(1-r)*(1-bm*br);g=1-(1-g)*(1-bm*bg);b=1-(1-b)*(1-bm*bb);
     }
-    r=((r-.5)*ct+.5-blk)*ib;g=((g-.5)*ct+.5-blk)*ib;b=((b-.5)*ct+.5-blk)*ib;
-    L=.299*r+.587*g+.114*b;
-    r=L+(r-L)*sa;g=L+(g-L)*sa;b=L+(b-L)*sa;
-    /* CCD colour: cyan-blue shadows, slightly pink highlights */
-    const lw=L<0?0:L>1?1:L,sw=(1-lw)*(1-lw),hw=lw*lw;
-    r+=tp-cc*(.075*sw-.02*hw);g+=tp*.15+cc*(.02*sw-.018*hw);b+=cc*(.065*sw+.012*hw)-tp;
-    if(gr){const a=gr*(.4+(1-lw)*.9)*(1+(1-f)*.7),n=n0[p]*a;r+=n+n1[p]*gr*.35;g+=n;b+=n+n2[p]*gr*.35}
+    if(ct!==1||blk){r=((r-.5)*ct+.5-blk)*ib;g=((g-.5)*ct+.5-blk)*ib;b=((b-.5)*ct+.5-blk)*ib}
+    if(sa!==1||cc||tp){
+      const L=.299*r+.587*g+.114*b;
+      r=L+(r-L)*sa;g=L+(g-L)*sa;b=L+(b-L)*sa;
+      /* CCD colour: cyan-blue shadows, slightly pink highlights */
+      const lw=L<0?0:L>1?1:L,sw=(1-lw)*(1-lw),hw=lw*lw;
+      r+=tp-cc*(.075*sw-.02*hw);g+=tp*.15+cc*(.02*sw-.018*hw);b+=cc*(.065*sw+.012*hw)-tp;
+    }
+    if(amt!==1){r=r0+(r-r0)*amt;g=g0+(g-g0)*amt;b=b0+(b-b0)*amt}
     d[i]=r*255;d[i+1]=g*255;d[i+2]=b*255;d[i+3]=255;
   }
 }
@@ -278,14 +304,14 @@ function drawStamp(c,W,H,t){
 function placePt(){pt.style.left=(view.offsetLeft+fx*view.clientWidth)+'px';pt.style.top=(view.offsetTop+fy*view.clientHeight)+'px'}
 function draw(){
   if(!B)return;clearTimeout(fullT);
-  render(B,st.P,out,fx,fy);vx.putImageData(out,0,0);
+  render(B,st.P,out,fx,fy,st.look);vx.putImageData(out,0,0);
   if(st.on)drawStamp(vx,B.W,B.H,stampText());
   placePt();
 }
 /* while a slider moves: render the half-size buffer and scale it up, then a full render once it rests */
 function drawDraft(){
   if(!Bs)return;
-  render(Bs,st.P,outS,fx,fy);sx.putImageData(outS,0,0);
+  render(Bs,st.P,outS,fx,fy,st.look);sx.putImageData(outS,0,0);
   vx.imageSmoothingEnabled=true;vx.drawImage(sCan,0,0,B.W,B.H);
   if(st.on)drawStamp(vx,B.W,B.H,stampText());
   clearTimeout(fullT);fullT=setTimeout(()=>schedule(true),220);
@@ -296,7 +322,7 @@ function schedule(full=true){
 }
 function thumbs(){
   if(!TB)return;const o=new ImageData(TB.W,TB.H);
-  for(const p of PRE){const c=document.querySelector(`.pre[data-id="${p.id}"] canvas`);c.width=TB.W;c.height=TB.H;render(TB,p.p,o,fx,fy);c.getContext('2d').putImageData(o,0,0)}
+  for(const p of PRE){const c=document.querySelector(`.pre[data-id="${p.id}"] canvas`);c.width=TB.W;c.height=TB.H;render(TB,p.p,o,fx,fy,p.look);c.getContext('2d').putImageData(o,0,0)}
 }
 function setSource(img){
   src=img;B=makeBuf(img,1200);Bs=makeBuf(img,600);TB=makeBuf(img,220);
@@ -335,7 +361,7 @@ function sample(){
 }
 
 function fmtV(k,v){
-  if(k==='contrast'||k==='sat')return Math.round(v*100)+'%';
+  if(k==='contrast'||k==='sat'||k==='amt')return Math.round(v*100)+'%';
   if(k==='temp'){const n=Math.round(Math.abs(v)*100);return n===0?'0':(v<0?'冷 ':'暖 ')+n}
   return String(Math.round(v*100));
 }
@@ -343,6 +369,8 @@ function sync(){
   for(const [k,,mn,mx] of S){const el=$('s-'+k);el.value=st.P[k];el.style.setProperty('--p',((st.P[k]-mn)/(mx-mn)*100)+'%');$('o-'+k).textContent=fmtV(k,st.P[k])}
   document.querySelectorAll('.pre').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===st.preset)));
   $('tuneTag').textContent=st.preset==='custom'?'自訂中':'';
+  const lit=st.P.flash>0||st.P.dark>0;pt.hidden=!lit;
+  $('note').textContent=(isSample?'範例照片・':'')+(lit?'點照片移動閃光':'整張照片一起調色');
   $('stOn').checked=st.on;$('stFmt').value=st.fmt;$('stDate').disabled=!st.on;$('stFmt').disabled=!st.on;
 }
 let toastT=0;
@@ -352,10 +380,10 @@ const busy=on=>{$('busy').hidden=!on};
 $('presets').innerHTML=PRE.map(p=>`<button class="pre" type="button" data-id="${p.id}" aria-pressed="false"><canvas width="4" height="3"></canvas><span>${p.name}</span></button>`).join('');
 $('sliders').innerHTML=S.map(([k,l,mn,mx,sp])=>`<div class="sl"><div class="sl-h"><label for="s-${k}">${l}</label><output class="num" id="o-${k}"></output></div><input type="range" id="s-${k}" min="${mn}" max="${mx}" step="${sp}"></div>`).join('');
 
-$('presets').addEventListener('click',e=>{const b=e.target.closest('.pre');if(!b)return;const p=PRE.find(q=>q.id===b.dataset.id);st.P={...p.p};st.preset=st.last=p.id;sync();schedule();store()});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('.pre');if(!b)return;const p=PRE.find(q=>q.id===b.dataset.id);st.P={...p.p};st.preset=st.last=p.id;st.look=p.look;sync();schedule();store()});
 $('sliders').addEventListener('input',e=>{const el=e.target;if(el.type!=='range')return;const k=el.id.slice(2);st.P[k]=+el.value;st.preset='custom';sync();schedule(false);store()});
 $('sliders').addEventListener('change',e=>{if(e.target.type==='range')schedule(true)});
-$('reset').addEventListener('click',()=>{const p=PRE.find(q=>q.id===st.last)||PRE[0];st.P={...p.p};st.preset=p.id;sync();schedule();store()});
+$('reset').addEventListener('click',()=>{const p=PRE.find(q=>q.id===st.last)||PRE[0];st.P={...p.p};st.preset=p.id;st.look=p.look;sync();schedule();store()});
 $('stOn').addEventListener('change',e=>{st.on=e.target.checked;sync();schedule();store()});
 $('stFmt').addEventListener('change',e=>{st.fmt=e.target.value;schedule();store()});
 $('stDate').addEventListener('input',schedule);
@@ -383,10 +411,10 @@ async function loadFile(f){
   try{img.src=url;await img.decode()}catch(err){busy(false);URL.revokeObjectURL(url);return toast('這張照片打不開，換一張試試')}
   if(srcURL)URL.revokeObjectURL(srcURL);srcURL=url;
   fx=.5;fy=.45;$('stDate').value=iso(new Date(f.lastModified||Date.now()));
-  try{setSource(img);$('note').textContent='點照片移動閃光位置'}catch(err){toast('照片太大，處理失敗')}
+  isSample=false;
+  try{setSource(img);sync()}catch(err){toast('照片太大，處理失敗')}
   busy(false);
-  pt.classList.add('live');clearTimeout(ptT);ptT=setTimeout(()=>pt.classList.remove('live'),2600);
-  toast('點臉或主體，把閃光對準它');
+  if(st.P.flash>0||st.P.dark>0){pt.classList.add('live');clearTimeout(ptT);ptT=setTimeout(()=>pt.classList.remove('live'),2600);toast('點臉或主體，把閃光對準它')}
 }
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)loadFile(f);e.target.value=''});
 document.addEventListener('dragover',e=>e.preventDefault());
@@ -394,7 +422,7 @@ document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&
 
 async function exportBlob(){
   const F=makeBuf(src,2400),c=mk(F.W,F.H),x=c.getContext('2d'),o=x.createImageData(F.W,F.H);
-  render(F,st.P,o,fx,fy);x.putImageData(o,0,0);if(st.on)drawStamp(x,F.W,F.H,stampText());
+  render(F,st.P,o,fx,fy,st.look);x.putImageData(o,0,0);if(st.on)drawStamp(x,F.W,F.H,stampText());
   return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.92));
 }
 const fname=()=>{const d=new Date();return `G12_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`};
