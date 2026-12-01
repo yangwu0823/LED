@@ -114,7 +114,31 @@ function render(){
  // Very subtle highlight bloom, characteristic of compact-camera flash.
  if(flash>.05){ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=flash*.055;ctx.filter=`blur(${Math.max(2,canvas.width*.003)}px)`;ctx.drawImage(canvas,0,0);ctx.restore();ctx.filter='none';}
 }
-download.addEventListener('click',()=>{if(!img)return;const a=document.createElement('a');a.download='G7X-flash-look.jpg';a.href=canvas.toDataURL('image/jpeg',.94);a.click();});
+download.addEventListener('click',()=>{
+ if(!img)return;
+ download.disabled=true; download.textContent='處理中…';
+ const restore=()=>{download.disabled=false;download.textContent='下載照片 ↓';};
+ try{
+  canvas.toBlob(blob=>{
+   if(!blob){
+    try{const data=canvas.toDataURL('image/jpeg',.92);const win=window.open();if(win){win.document.write('<title>儲存 G7X 照片</title><meta name=viewport content=width=device-width,initial-scale=1><img style="max-width:100%;height:auto" src="'+data+'">');}else{const a=document.createElement('a');a.href=data;a.download='G7X-flash-look.jpg';a.click();}}
+    catch(err){alert('照片輸出失敗，請重新載入照片後再試一次。');}
+    restore();return;
+   }
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');a.href=url;a.download='G7X-flash-look.jpg';a.rel='noopener';
+   document.body.appendChild(a);a.click();a.remove();
+   // iOS Safari / in-app browsers may ignore the download attribute. Open a saveable image view as fallback.
+   setTimeout(()=>{
+    if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
+     const win=window.open(url,'_blank');
+     if(!win){const tip=document.createElement('div');tip.style='position:fixed;inset:auto 12px 18px;z-index:99;background:#292b31;color:white;padding:14px;border:1px solid #555;border-radius:12px;font-size:13px';tip.textContent='若沒有自動下載，請點擊下載按鈕後選擇「分享」或「儲存到照片」。';document.body.appendChild(tip);setTimeout(()=>tip.remove(),6000);}
+    }
+    setTimeout(()=>URL.revokeObjectURL(url),60000);restore();
+   },350);
+  },'image/jpeg',.94);
+ }catch(err){alert('無法輸出照片：'+err.message);restore();}
+});
 syncLabels();
 </script>
 </body>
