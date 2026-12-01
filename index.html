@@ -40,12 +40,12 @@ footer{color:#777d87;font-size:11px;text-align:center;margin-top:18px}
 <div class="layout">
 <section class="panel">
  <div class="preview" id="preview">
-  <div class="placeholder" id="placeholder">✦<strong>先放一張照片進來</strong>支援 JPG、PNG、WebP<br>建議使用有人物或夜間場景的照片</div>
+  <div class="placeholder" id="placeholder">✦<strong>先放一張照片進來</strong>支援 JPG、PNG、WebP<br>建議使用 Safari 開啟以使用 iPhone 分享選單</div>
   <canvas id="canvas" hidden></canvas>
  </div>
  <div class="actions">
   <label class="upload primary" for="file">＋ 上傳照片</label><input id="file" type="file" accept="image/*">
-  <button id="reset" disabled>重設效果</button><button id="download" class="primary" disabled>下載照片 ↓</button>
+  <button id="reset" disabled>重設效果</button><button id="download" class="primary" disabled>分享／儲存 ↓</button>
  </div>
  <p class="note">小提醒：這是 G7X Mark II 閃光燈風格模擬，不是相機原廠色彩設定。效果會依原照片曝光與光線不同而有差異。</p>
 </section>
@@ -114,30 +114,36 @@ function render(){
  // Very subtle highlight bloom, characteristic of compact-camera flash.
  if(flash>.05){ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=flash*.055;ctx.filter=`blur(${Math.max(2,canvas.width*.003)}px)`;ctx.drawImage(canvas,0,0);ctx.restore();ctx.filter='none';}
 }
-download.addEventListener('click',()=>{
+download.addEventListener('click', async ()=>{
  if(!img)return;
- download.disabled=true; download.textContent='處理中…';
- const restore=()=>{download.disabled=false;download.textContent='下載照片 ↓';};
+ download.disabled=true; download.textContent='準備照片…';
+ const restore=()=>{download.disabled=false;download.textContent='分享／儲存 ↓';};
  try{
-  canvas.toBlob(blob=>{
-   if(!blob){
-    try{const data=canvas.toDataURL('image/jpeg',.92);const win=window.open();if(win){win.document.write('<title>儲存 G7X 照片</title><meta name=viewport content=width=device-width,initial-scale=1><img style="max-width:100%;height:auto" src="'+data+'">');}else{const a=document.createElement('a');a.href=data;a.download='G7X-flash-look.jpg';a.click();}}
-    catch(err){alert('照片輸出失敗，請重新載入照片後再試一次。');}
-    restore();return;
+  const blob=await new Promise((resolve,reject)=>{
+   canvas.toBlob(b=>b?resolve(b):reject(new Error('無法建立照片檔案')),'image/jpeg',.94);
+  });
+  const photoFile=new File([blob],'G7X-flash-look.jpg',{type:'image/jpeg'});
+  // On supported iPhones, this opens the native iOS share sheet.
+  // The user can then choose「儲存影像」to save directly to Photos.
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[photoFile]})){
+   try{
+    await navigator.share({files:[photoFile],title:'G7X Flash Lab',text:'G7X 閃光燈風格照片'});
+   }catch(err){
+    // Abort is a normal user action; don't show an error for it.
+    if(err.name!=='AbortError') throw err;
    }
+  }else{
+   // Browser fallback: download directly without opening a popup.
    const url=URL.createObjectURL(blob);
-   const a=document.createElement('a');a.href=url;a.download='G7X-flash-look.jpg';a.rel='noopener';
+   const a=document.createElement('a');
+   a.href=url;a.download='G7X-flash-look.jpg';a.style.display='none';
    document.body.appendChild(a);a.click();a.remove();
-   // iOS Safari / in-app browsers may ignore the download attribute. Open a saveable image view as fallback.
-   setTimeout(()=>{
-    if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
-     const win=window.open(url,'_blank');
-     if(!win){const tip=document.createElement('div');tip.style='position:fixed;inset:auto 12px 18px;z-index:99;background:#292b31;color:white;padding:14px;border:1px solid #555;border-radius:12px;font-size:13px';tip.textContent='若沒有自動下載，請點擊下載按鈕後選擇「分享」或「儲存到照片」。';document.body.appendChild(tip);setTimeout(()=>tip.remove(),6000);}
-    }
-    setTimeout(()=>URL.revokeObjectURL(url),60000);restore();
-   },350);
-  },'image/jpeg',.94);
- }catch(err){alert('無法輸出照片：'+err.message);restore();}
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+   alert('目前瀏覽器不支援直接開啟 iPhone 分享選單，已改用下載方式。建議使用 Safari 開啟；若仍無法使用，請將網頁放在 HTTPS 網址上。');
+  }
+ }catch(err){
+  alert('照片輸出失敗：'+(err.message||'請重新載入照片後再試一次。'));
+ }finally{restore();}
 });
 syncLabels();
 </script>
