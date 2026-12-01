@@ -1,468 +1,121 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CCD 閃光濾鏡</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>G7X Flash Lab</title>
 <style>
-/* VOICE everyday photo tool, playful but precise
-   IDEA the back of a Canon G12: graphite body, LCD screen, silver lettering, red accent
-   PICTURE the photo itself on the LCD, flash point marked, updating live as sliders move
-   COLOUR white or near-black ground, graphite camera band, Canon red accent, silver text on the body
-   TYPE Noto Sans TC for words + Barlow Condensed for dial numbers
-   LAYOUT laptop: LCD left (sticky), controls right; phone: sticky LCD band on top, controls scroll below */
-:root{--bg:#ffffff;--ink:#18181a;--mute:#5d5d62;--line:#e2e1de;--panel:#f4f4f2;--red:#c8102e;--body:#1c1c1f;--silver:#c9c8c4}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111113;--ink:#ecebe8;--mute:#a3a3a8;--line:#2c2c30;--panel:#1b1b1e;--red:#ff4d4d}}
-:root[data-theme=dark]{--bg:#111113;--ink:#ecebe8;--mute:#a3a3a8;--line:#2c2c30;--panel:#1b1b1e;--red:#ff4d4d;color-scheme:dark}
-:root[data-theme=light]{color-scheme:light}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-.num{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
-.top{max-width:1272px;margin:0 auto;padding:22px max(4vw,16px) 16px}
-h1{font-size:clamp(30px,5.5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:700;text-wrap:balance}
-.lede{margin:0;color:var(--mute);max-width:44em}
-.wrap{max-width:1272px;margin:0 auto;padding:0 max(4vw,16px) 48px;display:grid;gap:28px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}
-.stage{position:sticky;top:16px}
-.cam{background-color:var(--body);background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.3px);background-size:5px 5px;border-radius:22px;padding:14px 14px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 2px 0 rgba(0,0,0,.18)}
-.lcd{position:relative;background:#060607;border:1px solid #303035;border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center;min-height:240px;box-shadow:inset 0 0 0 3px #0d0d0f}
-#view{display:block;max-width:100%;max-height:70vh;max-height:70svh;width:auto;height:auto;cursor:crosshair;border-radius:3px}
-.pt{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:2px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.35);pointer-events:none;opacity:.22;transition:opacity .4s}
-.pt::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff}
-.pt.live{opacity:.95}
-.tag{position:absolute;left:18px;top:18px;background:rgba(0,0,0,.65);color:#fff;font-size:14px;padding:2px 10px;border-radius:999px}
-.busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.5);color:#fff;font-weight:500;border-radius:10px}
-.camrow{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--silver);font-size:14px;padding:9px 4px 2px}
-.camrow span:first-child{display:flex;align-items:center;gap:6px}
-.camrow svg{flex:none}
-.camrow .num{font-size:16px;letter-spacing:.02em;white-space:nowrap}
-.acts{display:flex;flex-wrap:wrap;gap:10px}
-.btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 16px "Noto Sans TC",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;white-space:nowrap;text-decoration:none}
-.btn:active{transform:translateY(1px)}
-.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
-.btn:disabled{opacity:.6;cursor:progress}
-#cmp{touch-action:none}
-.btn:focus-visible,.pre:focus-visible,input:focus-visible,select:focus-visible,.link:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-h2{font-size:17px;margin:26px 0 10px;font-weight:700;display:flex;align-items:baseline;gap:8px}
-h2 small{font-weight:500;color:var(--red);font-size:14px}
-.presets{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:6px;padding:6px 6px 10px;margin:-3px -6px 0;scrollbar-width:thin}
-.pre{flex:none;scroll-snap-align:start;width:108px;padding:0;border:0;background:none;color:var(--ink);font:500 14px "Noto Sans TC",sans-serif;cursor:pointer;text-align:left}
-.pre canvas{display:block;width:108px;height:81px;object-fit:cover;border-radius:10px;background:#000;box-shadow:0 0 0 1px var(--line)}
-.pre span{display:block;padding:6px 2px 0;line-height:1.3}
-.pre[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--red)}
-.pre[aria-pressed=true] span{color:var(--red);font-weight:700}
-.stamp{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.sw{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-.sw input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:999px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .2s}
-.sw input::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
-.sw input:checked{background:var(--red)}
-.sw input:checked::after{transform:translateX(20px)}
-.field{min-height:44px;font:16px "Noto Sans TC",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px}
-.field:disabled{opacity:.5}
-.tune{display:flex;justify-content:space-between;align-items:baseline}
-.link{background:none;border:0;color:var(--red);font:500 15px "Noto Sans TC",sans-serif;cursor:pointer;min-height:44px;padding:0 4px}
-.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:4px 22px}
-.sl-h{display:flex;justify-content:space-between;gap:10px;font-size:15px}
-.sl-h output{font-size:17px;color:var(--mute);white-space:nowrap}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:38px;background:transparent;margin:0;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(var(--red),var(--red)) 0/var(--p,50%) 100% no-repeat,var(--line)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:#fff;border:2px solid var(--red);box-shadow:0 1px 3px rgba(0,0,0,.3)}
-input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
-input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--red)}
-input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--red)}
-.hint{color:var(--mute);font-size:14px;margin:18px 0 0}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#1c1c1f;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;z-index:30;box-shadow:0 4px 16px rgba(0,0,0,.25)}
-.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:16px}
-.sheet-in{background:var(--bg);color:var(--ink);border-radius:18px;padding:16px;width:min(560px,100%);max-height:100%;overflow:auto}
-.sheet-in p{margin:0 0 12px;font-weight:500}
-.sheet-in img{display:block;max-width:100%;max-height:60vh;margin:0 auto 14px;border-radius:8px}
-@media (max-width:899px){
-.wrap{grid-template-columns:minmax(0,1fr);padding:0 0 48px;gap:0}
-.top{padding-bottom:14px}
-.stage{top:0;z-index:5}
-.cam{border-radius:0;padding:10px max(4vw,12px) 6px}
-.lcd{min-height:180px;padding:6px}
-#view{max-height:40vh;max-height:40svh}
-.panel{padding:16px max(4vw,16px) 0}
-}
-@media (prefers-reduced-motion:reduce){.pt,.sw input,.sw input::after{transition:none}}
+:root{color-scheme:dark;--bg:#101114;--panel:#1b1d22;--muted:#a4a8b2;--accent:#f4c879;--line:#30333b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6f4ef;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:980px;margin:auto;padding:22px 16px 42px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.brand{font-size:12px;letter-spacing:.2em;color:var(--accent);font-weight:700}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:6px 9px;border-radius:99px}
+h1{font-size:clamp(28px,6vw,42px);margin:9px 0 5px;letter-spacing:-.04em} .sub{color:var(--muted);font-size:14px;margin:0 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.preview{min-height:340px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:12px;background:#090a0c}
+canvas{display:block;max-width:100%;max-height:68vh;object-fit:contain}
+.placeholder{text-align:center;color:var(--muted);padding:32px}.placeholder strong{display:block;color:#f4f1ea;font-size:16px;margin:12px 0 6px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button,.upload{border:1px solid var(--line);background:#272a31;color:#f7f4ed;padding:11px 14px;border-radius:11px;font-size:13px;font-weight:650;cursor:pointer}
+button.primary{background:var(--accent);color:#17130c;border-color:var(--accent)}button:disabled{opacity:.35;cursor:not-allowed}
+input[type=file]{display:none}
+.side{display:flex;flex-direction:column;gap:14px}
+.section-title{font-size:12px;letter-spacing:.12em;color:var(--muted);margin:2px 0 10px;font-weight:700}
+.presets{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.preset{padding:12px 10px;text-align:left;min-height:65px}.preset.active{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#302a20}
+.preset span{display:block;font-size:13px}.preset small{display:block;color:var(--muted);font-size:10px;margin-top:4px;font-weight:400}
+.control{margin:13px 0}.control-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px}.control-head output{color:var(--accent);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.note{font-size:11px;color:var(--muted);line-height:1.55;margin-top:12px}
+footer{color:#777d87;font-size:11px;text-align:center;margin-top:18px}
+@media(max-width:720px){main{padding:18px 12px 32px}.layout{grid-template-columns:1fr}.preview{min-height:280px}.side{display:grid;grid-template-columns:1fr}.panel{padding:12px}}
 </style>
 </head>
 <body>
-<header class="top">
-<h1>CCD 閃光濾鏡</h1>
-<p class="lede">仿 Canon G7X2、G12 隨身機打閃光燈的味道。選風格、調濾鏡強度，加上橘色日期戳記，存回相簿。</p>
-</header>
-
-<main class="wrap">
-<section class="stage" aria-label="照片預覽">
-<div class="cam">
-<div class="lcd" id="lcd">
-<canvas id="view" aria-label="套用濾鏡後的照片，點一下可移動閃光位置"></canvas>
-<div class="pt" id="pt" aria-hidden="true"></div>
-<div class="tag" id="origTag" hidden>原圖</div>
-<div class="busy" id="busy" hidden>處理中…</div>
-</div>
-<div class="camrow">
-<span><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M8.5 0 1 9h5l-1.5 7L13 6.5H8L8.5 0z" fill="#c9c8c4"/></svg><span id="note">範例照片</span></span>
-<span class="num" id="sizeTag"></span>
-</div>
-</div>
-</section>
-
+<main>
+<header><div class="brand">POCKET CAMERA / COLOR LAB</div><div class="tag">G7X II INSPIRED</div></header>
+<h1>G7X Flash Lab<span style="color:var(--accent)">.</span></h1>
+<p class="sub">把手機照片，調成直打閃光燈的復古數位相機感。</p>
+<div class="layout">
 <section class="panel">
-<div class="acts">
-<label class="btn" for="file">選擇照片</label>
-<input class="vh" type="file" id="file" accept="image/*">
-<button class="btn" id="cmp" type="button">按住看原圖</button>
-<button class="btn pri" id="save" type="button">儲存照片</button>
-</div>
-
-<h2>風格</h2>
-<div class="presets" id="presets"></div>
-
-<h2>日期戳記</h2>
-<div class="stamp">
-<label class="sw"><input type="checkbox" id="stOn"><span>顯示日期</span></label>
-<input class="field num" type="date" id="stDate" aria-label="戳記日期">
-<select class="field" id="stFmt" aria-label="日期格式">
-<option value="y">'26 11 29 日系</option>
-<option value="f">2026.11.29</option>
-<option value="m">11 29 '26 美式</option>
-</select>
-</div>
-
-<div class="tune"><h2>微調 <small id="tuneTag"></small></h2><button class="link" id="reset" type="button">重設</button></div>
-<div class="sliders" id="sliders"></div>
-<p class="hint">G7X2 是整張照片一起調色；G12 和其他風格有閃光燈打亮，點照片對準臉或主體效果最好。想更濃可以把強度拉到 200%。存檔最長邊 2400px，設定會記在這支手機上。</p>
+ <div class="preview" id="preview">
+  <div class="placeholder" id="placeholder">✦<strong>先放一張照片進來</strong>支援 JPG、PNG、WebP<br>建議使用有人物或夜間場景的照片</div>
+  <canvas id="canvas" hidden></canvas>
+ </div>
+ <div class="actions">
+  <label class="upload primary" for="file">＋ 上傳照片</label><input id="file" type="file" accept="image/*">
+  <button id="reset" disabled>重設效果</button><button id="download" class="primary" disabled>下載照片 ↓</button>
+ </div>
+ <p class="note">小提醒：這是 G7X Mark II 閃光燈風格模擬，不是相機原廠色彩設定。效果會依原照片曝光與光線不同而有差異。</p>
 </section>
+<aside class="side">
+ <section class="panel">
+  <div class="section-title">01 / QUICK LOOK 濾鏡</div>
+  <div class="presets">
+   <button class="preset active" data-preset="flash"><span>G7X 閃光直出</span><small>清透膚色・背景壓暗</small></button>
+   <button class="preset" data-preset="night"><span>夜間派對</span><small>高反差・暖色閃光</small></button>
+   <button class="preset" data-preset="soft"><span>奶油復古</span><small>柔和・低飽和</small></button>
+   <button class="preset" data-preset="ccd"><span>CCD 日常</span><small>冷白・數位顆粒</small></button>
+   <button class="preset" data-preset="warm"><span>暖調生活</span><small>金色高光・自然暖膚</small></button>
+   <button class="preset" data-preset="clean"><span>原圖微調</span><small>保留原色・輕微提亮</small></button>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="section-title">02 / MANUAL 調整</div>
+  <div id="controls"></div>
+ </section>
+</aside>
+</div>
+<footer>G7X FLASH LAB · 在你的瀏覽器本機處理照片，不會上傳到伺服器</footer>
 </main>
-
-<div class="sheet" id="sheet" hidden>
-<div class="sheet-in">
-<p>長按照片 → 儲存到相簿</p>
-<img id="sheetImg" alt="套用濾鏡後的照片">
-<div class="acts">
-<button class="btn pri" id="shareBtn" type="button" hidden>分享 / 存到相簿</button>
-<a class="btn" id="dlLink" href="#" download hidden>下載</a>
-<button class="btn" id="closeSheet" type="button">關閉</button>
-</div>
-</div>
-</div>
-<div class="toast" id="toast" role="status" hidden></div>
-
 <script>
-{
-const $=id=>document.getElementById(id);
-const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const pad=n=>String(n).padStart(2,'0');
-const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const frame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20)));
-
-const S=[
- ['amt','濾鏡強度',0,2,.01],
- ['flash','閃光強度',0,1,.01],['radius','閃光範圍',.2,.9,.01],['dark','背景壓暗',0,.85,.01],
- ['contrast','對比',.8,1.6,.01],['sat','飽和度',.5,1.6,.01],['temp','色溫（冷 ↔ 暖）',-1,1,.01],
- ['cyan','CCD 青藍偏色',0,1,.01],['bloom','柔光暈',0,1,.01]];
-const N0={amt:1,flash:0,radius:.5,dark:0,contrast:1,sat:1,temp:0,cyan:0,bloom:0};
-const PRE=[
- {id:'g7x2',name:'G7X2 閃光',look:'g7x2',p:{...N0}},
- {id:'g12',name:'G12 閃光',look:'g12',p:{...N0,radius:.26,dark:.33}},
- {id:'night',name:'夜晚直閃',look:'',p:{...N0,flash:.75,radius:.4,dark:.78,contrast:1.3,sat:1.08,temp:-.12,cyan:.6,bloom:.45}},
- {id:'cool',name:'冷白肌',look:'',p:{...N0,flash:.62,radius:.58,dark:.3,contrast:1.12,sat:.92,temp:-.5,cyan:.45,bloom:.45}},
- {id:'warm',name:'暖調復古',look:'',p:{...N0,flash:.45,radius:.55,dark:.42,contrast:1.15,sat:1,temp:.38,cyan:.15,bloom:.3}},
- {id:'dream',name:'柔焦夢幻',look:'',p:{...N0,flash:.5,radius:.62,dark:.35,contrast:1,sat:1.05,temp:-.15,cyan:.35,bloom:.85}}];
-
-/* Looks measured from Meitu results on a reference photo: colour matrix [const,R,G,B -> r,g,b] + tone-curve offsets.
-   G7X2 is a pure colour grade; G12 is a colour grade plus a flash falloff (dark .33 around the flash point, radius .26). */
-const LOOKS={
- g7x2:{M:[-0.0075,-0.0009,-0.0041,1.0412,0.0472,0.0768,0.0144,0.9550,-0.0053,0.0217,0.0799,1.0290],x0:-0.1,
-  C:[0.0039,0.0035,0.0022,-0.0002,-0.0027,-0.0044,-0.0043,-0.0034,-0.0025,-0.0015,-0.0002,0.0019,0.0038,0.0050,0.0047,0.0035,0.0014,-0.0016,-0.0062,-0.0130,-0.0248,-0.0443,-0.0630,-0.0780,-0.0826,-0.0826,-0.0826,-0.0826,-0.0826]},
- g12:{M:[-0.0252,-0.0185,-0.0182,1.4483,0.3048,0.2803,-0.1603,0.9125,-0.3543,-0.3598,-0.2018,1.2757],x0:-0.2,
-  C:[0.0173,0.0173,0.0165,0.0134,0.0081,0.0054,0.0065,0.0093,0.0120,0.0115,0.0042,-0.0085,-0.0179,-0.0173,-0.0095,0.0039,0.0159,0.0188,0.0198,0.0229,0.0260,0.0289,0.0321,0.0382,0.0497,0.0645,0.0765,0.0840,0.0863,0.0853,0.0853,0.0853,0.0853,0.0853,0.0853,0.0853,0.0853]}};
-/* bake each curve into a lookup table over -0.2..1.6 (step .001) */
-for(const k in LOOKS){const o=LOOKS[k],n=o.C.length,T=new Float32Array(1801);
-  for(let j=0;j<=1800;j++){const v=-.2+j/1000,t=Math.min(n-1,Math.max(0,(v-o.x0)/.05)),i=Math.min(n-2,Math.floor(t)),u=t-i;T[j]=v+o.C[i]+(o.C[i+1]-o.C[i])*u}
-  o.T=T}
-
-const KEY='flashfx.v3';
-let st={preset:'g7x2',last:'g7x2',look:'g7x2',P:{...PRE[0].p},on:true,fmt:'y'};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.P)st={...st,...s,P:{...N0,...s.P}}}catch(e){}
-let saveT=0;
-const store=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}},300)};
-
-let src=null,srcURL='',B=null,Bs=null,TB=null,out=null,outS=null,fx=.5,fy=.6,dl=null,raf=0,needFull=false,fullT=0,cmpOn=false,ptT=0,thT=0,isSample=true;
-const view=$('view'),vx=view.getContext('2d'),pt=$('pt'),sCan=mk(2,2),sx=sCan.getContext('2d');
-
-function scaleTo(s,w,h){const c=mk(w,h),x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(s,0,0,w,h);return c}
-function blurData(c,W,H,f){
-  let cur=c,w=W,h=H;
-  while(f>1&&w>8&&h>8){w=Math.ceil(w/2);h=Math.ceil(h/2);cur=scaleTo(cur,w,h);f/=2}
-  while(w<W||h<H){w=Math.min(W,w*2);h=Math.min(H,h*2);cur=scaleTo(cur,w,h)}
-  if(cur===c)cur=scaleTo(c,W,H);
-  return cur.getContext('2d').getImageData(0,0,W,H).data;
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+const file=document.getElementById('file'),placeholder=document.getElementById('placeholder');
+const download=document.getElementById('download'),reset=document.getElementById('reset');
+let img=null, original=null, active='flash', renderToken=0;
+const defaults={flash:{exposure:12,contrast:18,saturation:12,warmth:5,flash:34,grain:10},night:{exposure:5,contrast:34,saturation:20,warmth:12,flash:48,grain:18},soft:{exposure:12,contrast:-8,saturation:-12,warmth:16,flash:12,grain:14},ccd:{exposure:8,contrast:15,saturation:-5,warmth:-8,flash:20,grain:24},warm:{exposure:14,contrast:8,saturation:8,warmth:25,flash:18,grain:8},clean:{exposure:5,contrast:0,saturation:0,warmth:0,flash:0,grain:0}};
+const labels={exposure:['曝光','%'],contrast:['對比','%'],saturation:['飽和度','%'],warmth:['色溫',''],flash:['閃光感','%'],grain:['顆粒','%']};
+let values={...defaults.flash};
+const controls=document.getElementById('controls');
+for(const [key,[label,unit]] of Object.entries(labels)){
+ const wrap=document.createElement('div');wrap.className='control';
+ wrap.innerHTML=`<div class="control-head"><label for="${key}">${label}</label><output id="${key}Val"></output></div><input id="${key}" type="range" min="${key==='warmth'?-30:0}" max="${key==='warmth'?30: key==='contrast'?50: key==='exposure'?40: key==='flash'?70: key==='grain'?45:50}" step="1">`;
+ controls.appendChild(wrap);
+ const input=wrap.querySelector('input');input.addEventListener('input',()=>{values[key]=+input.value;syncLabels();render();});
 }
-function makeBuf(img,edge){
-  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.min(1,edge/Math.max(iw,ih));
-  const W=Math.max(1,Math.round(iw*k)),H=Math.max(1,Math.round(ih*k));
-  const c=mk(W,H),x=c.getContext('2d',{willReadFrequently:true});
-  x.imageSmoothingQuality='high';x.drawImage(img,0,0,W,H);
-  return {W,H,canvas:c,src:x.getImageData(0,0,W,H).data,bl:null,fk:'',fm:null};
+function syncLabels(){for(const k in labels){document.getElementById(k).value=values[k];document.getElementById(k+'Val').textContent=(values[k]>0&&k==='warmth'?'+':'')+values[k]+(labels[k][1]||'');}}
+function setPreset(name){active=name;values={...defaults[name]};document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active',b.dataset.preset===name));syncLabels();render();}
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.preset)));
+file.addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;const max=2200,scale=Math.min(1,max/Math.max(im.width,im.height));canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);placeholder.hidden=true;canvas.hidden=false;download.disabled=false;reset.disabled=false;setPreset('flash');URL.revokeObjectURL(url);};im.src=url;});
+reset.addEventListener('click',()=>setPreset('flash'));
+function render(){
+ if(!img)return;
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ let data=ctx.getImageData(0,0,canvas.width,canvas.height),d=data.data;
+ const exposure=Math.pow(2,values.exposure/100),contrast=(259*(values.contrast+255))/(255*(259-values.contrast)),sat=1+values.saturation/100;
+ const warm=values.warmth*0.65, flash=values.flash/100, grain=values.grain;
+ // Simulated direct flash: gently lifts face-range midtones while preserving darker edges.
+ for(let i=0;i<d.length;i+=4){
+  let r=d[i],g=d[i+1],b=d[i+2],lum=.2126*r+.7152*g+.0722*b;
+  let lift=1+flash*.34*(1-lum/255);
+  r*=exposure*lift;g*=exposure*lift;b*=exposure*lift;
+  r=contrast*(r-128)+128;g=contrast*(g-128)+128;b=contrast*(b-128)+128;
+  const l=.2126*r+.7152*g+.0722*b;
+  r=l+(r-l)*sat+warm;b=l+(b-l)*sat-warm*.55;g=l+(g-l)*sat+warm*.12;
+  d[i]=Math.max(0,Math.min(255,r));d[i+1]=Math.max(0,Math.min(255,g));d[i+2]=Math.max(0,Math.min(255,b));
+ }
+ ctx.putImageData(data,0,0);
+ if(grain>0){const gctx=ctx;const w=canvas.width,h=canvas.height;const noise=gctx.getImageData(0,0,w,h),nd=noise.data,amount=grain*.42;
+  // Deterministic fine grain, regenerated per render.
+  for(let i=0;i<nd.length;i+=4){const n=(Math.random()-.5)*amount;nd[i]+=n;nd[i+1]+=n;nd[i+2]+=n;}
+  gctx.putImageData(noise,0,0);
+ }
+ // Very subtle highlight bloom, characteristic of compact-camera flash.
+ if(flash>.05){ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=flash*.055;ctx.filter=`blur(${Math.max(2,canvas.width*.003)}px)`;ctx.drawImage(canvas,0,0);ctx.restore();ctx.filter='none';}
 }
-/* flash falloff map, cached per buffer until the flash point or radius changes */
-function fmap(B,fx,fy,rad){
-  const key=fx+','+fy+','+rad;if(B.fk===key)return B.fm;
-  const W=B.W,H=B.H,fm=B.fm||new Float32Array(W*H),R=Math.max(1,rad*Math.max(W,H)),iR=1/(R*R),cx=fx*W,cy=fy*H;
-  for(let y=0,p=0;y<H;y++){const dy2=(y-cy)*(y-cy);for(let x=0;x<W;x++,p++){const dx=x-cx;fm[p]=Math.exp(-(dx*dx+dy2)*iR)}}
-  B.fk=key;B.fm=fm;return fm;
-}
-
-function render(B,P,o,fx,fy,look){
-  const N=B.W*B.H,s=B.src,d=o.data,k=1/255,LK=LOOKS[look]||null,LT=LK&&LK.T;
-  const fl=P.flash,fs=Math.min(1,fl*2),fg=fl*.7,dk=P.dark,ct=P.contrast,blk=.015*fs+Math.max(0,ct-1)*.1,ib=1/(1-blk),sa=P.sat,tp=P.temp*.07,cc=P.cyan,bm=P.bloom*.9,amt=P.amt;
-  const lit=fl>0||dk>0,fm=lit?fmap(B,fx,fy,P.radius):null;
-  if(bm&&!B.bl)B.bl=blurData(B.canvas,B.W,B.H,16);
-  const bl=B.bl,M=LK?LK.M:null;
-  const lt=v=>{let j=((v+.2)*1000)|0;j=j<0?0:j>1800?1800:j;return LT[j]};
-  const sh1=v=>v>.82?.82+.18*(1-Math.exp(-(v-.82)/.18)):v<0?0:v;
-  for(let p=0,i=0;p<N;p++,i+=4){
-    const r0=s[i]*k,g0=s[i+1]*k,b0=s[i+2]*k;
-    let r=r0,g=g0,b=b0;
-    if(LK){
-      r=lt(M[0]+M[3]*r0+M[6]*g0+M[9]*b0);g=lt(M[1]+M[4]*r0+M[7]*g0+M[10]*b0);b=lt(M[2]+M[5]*r0+M[8]*g0+M[11]*b0);
-      r=r<0?0:r>1?1:r;g=g<0?0:g>1?1:g;b=b<0?0:b>1?1:b;
-    }
-    const f=lit?fm[p]:0,fw=fl*f;let m=1;
-    if(lit){
-      /* flash: bright, cool, slightly washed-out where it lands; ambient falls off */
-      let L=.299*r+.587*g+.114*b;
-      const pq=L>.6?Math.min(1,(L-.6)/.38):0,pr=pq*pq*(3-2*pq);
-      m=(1-dk)+(dk+fg*(1-.75*pr))*f;
-      r*=m;g*=m;b*=m;
-      L=.299*r+.587*g+.114*b;
-      const q0=.32*fw;r+=(L-r)*q0-.03*fw;g+=(L-g)*q0;b+=(L-b)*q0+.035*fw;
-      if(L>.68){const q=Math.min(1,(L-.68)*1.6)*.6*fs;r+=(L-r)*q;g+=(L-g)*q;b+=(L-b)*q}
-      if(fs){r+=(sh1(r)-r)*fs;g+=(sh1(g)-g)*fs;b+=(sh1(b)-b)*fs}
-    }
-    if(bm){
-      const th=.45-.1*fw,br=Math.min(1,Math.max(0,bl[i]*k*m-th)*1.8),bg=Math.min(1,Math.max(0,bl[i+1]*k*m-th)*1.8),bb=Math.min(1,Math.max(0,bl[i+2]*k*m-th)*1.8);
-      r=r>1?1:r;g=g>1?1:g;b=b>1?1:b;
-      r=1-(1-r)*(1-bm*br);g=1-(1-g)*(1-bm*bg);b=1-(1-b)*(1-bm*bb);
-    }
-    if(ct!==1||blk){r=((r-.5)*ct+.5-blk)*ib;g=((g-.5)*ct+.5-blk)*ib;b=((b-.5)*ct+.5-blk)*ib}
-    if(sa!==1||cc||tp){
-      const L=.299*r+.587*g+.114*b;
-      r=L+(r-L)*sa;g=L+(g-L)*sa;b=L+(b-L)*sa;
-      /* CCD colour: cyan-blue shadows, slightly pink highlights */
-      const lw=L<0?0:L>1?1:L,sw=(1-lw)*(1-lw),hw=lw*lw;
-      r+=tp-cc*(.075*sw-.02*hw);g+=tp*.15+cc*(.02*sw-.018*hw);b+=cc*(.065*sw+.012*hw)-tp;
-    }
-    if(amt!==1){r=r0+(r-r0)*amt;g=g0+(g-g0)*amt;b=b0+(b-b0)*amt}
-    d[i]=r*255;d[i+1]=g*255;d[i+2]=b*255;d[i+3]=255;
-  }
-}
-
-const SEG=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
-function stampText(){
-  const v=$('stDate').value||iso(new Date()),[Y,M,D]=v.split('-'),yy=Y.slice(-2);
-  return st.fmt==='f'?`${Y}.${M}.${D}`:st.fmt==='m'?`${M} ${D} '${yy}`:`'${yy} ${M} ${D}`;
-}
-function drawStamp(c,W,H,t){
-  const u=Math.min(W,H),h=Math.max(12,u*.05),w=h*.52,lw=Math.max(1.6,h*.13),gap=h*.26,sl=.13;
-  const adv=ch=>ch===' '?w*.75:ch==="'"?w*.62:ch==='.'?w*.5:w+gap;
-  let tw=0;for(const ch of t)tw+=adv(ch);
-  const x0=W-u*.06-tw,y0=H-u*.06-h;let x=x0;
-  const P=(px,py)=>[x+px+(h-py)*sl,y0+py];
-  const L={a:[0,0,w,0],b:[w,0,w,h/2],c:[w,h/2,w,h],d:[0,h,w,h],e:[0,h/2,0,h],f:[0,0,0,h/2],g:[0,h/2,w,h/2]};
-  c.save();c.lineCap='round';c.lineWidth=lw;
-  for(const pass of [0,1]){
-    c.strokeStyle=c.fillStyle=pass?'#ffc277':'#ff9636';
-    c.shadowColor=pass?'rgba(255,120,20,.8)':'rgba(255,80,0,.9)';c.shadowBlur=pass?h*.12:h*.5;
-    x=x0;
-    for(const ch of t){
-      c.beginPath();
-      if(ch>='0'&&ch<='9'){
-        for(const sg of SEG[+ch]){
-          const [x1,y1,x2,y2]=L[sg],len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,e=lw*.85;
-          const p1=P(x1+ux*e,y1+uy*e),p2=P(x2-ux*e,y2-uy*e);
-          c.moveTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);
-        }
-        c.stroke();
-      }else if(ch==="'"){const p1=P(w*.2,0),p2=P(w*.2,h*.26);c.moveTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);c.stroke()}
-      else if(ch==='.'){const p=P(w*.18,h);c.arc(p[0],p[1],lw*.6,0,7);c.fill()}
-      x+=adv(ch);
-    }
-  }
-  c.restore();
-}
-
-function placePt(){pt.style.left=(view.offsetLeft+fx*view.clientWidth)+'px';pt.style.top=(view.offsetTop+fy*view.clientHeight)+'px'}
-function draw(){
-  if(!B)return;clearTimeout(fullT);
-  render(B,st.P,out,fx,fy,st.look);vx.putImageData(out,0,0);
-  if(st.on)drawStamp(vx,B.W,B.H,stampText());
-  placePt();
-}
-/* while a slider moves: render the half-size buffer and scale it up, then a full render once it rests */
-function drawDraft(){
-  if(!Bs)return;
-  render(Bs,st.P,outS,fx,fy,st.look);sx.putImageData(outS,0,0);
-  vx.imageSmoothingEnabled=true;vx.drawImage(sCan,0,0,B.W,B.H);
-  if(st.on)drawStamp(vx,B.W,B.H,stampText());
-  clearTimeout(fullT);fullT=setTimeout(()=>schedule(true),220);
-}
-function schedule(full=true){
-  if(full)needFull=true;if(raf)return;
-  raf=requestAnimationFrame(()=>{raf=0;if(cmpOn)return;if(needFull){needFull=false;draw()}else drawDraft()});
-}
-function thumbs(){
-  if(!TB)return;const o=new ImageData(TB.W,TB.H);
-  for(const p of PRE){const c=document.querySelector(`.pre[data-id="${p.id}"] canvas`);c.width=TB.W;c.height=TB.H;render(TB,p.p,o,fx,fy,p.look);c.getContext('2d').putImageData(o,0,0)}
-}
-function setSource(img){
-  src=img;B=makeBuf(img,1200);Bs=makeBuf(img,600);TB=makeBuf(img,220);
-  view.width=B.W;view.height=B.H;out=vx.createImageData(B.W,B.H);
-  sCan.width=Bs.W;sCan.height=Bs.H;outS=sx.createImageData(Bs.W,Bs.H);
-  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,k=Math.min(1,2400/Math.max(iw,ih));
-  $('sizeTag').textContent=`存檔 ${Math.round(iw*k)} × ${Math.round(ih*k)}`;
-  thumbs();draw();
-}
-
-function sample(){
-  const W=1200,H=900,c=mk(W,H),x=c.getContext('2d');let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
-  let g=x.createRadialGradient(W*.5,H*.35,40,W*.5,H*.4,W*.8);g.addColorStop(0,'#5c4236');g.addColorStop(1,'#120c0a');x.fillStyle=g;x.fillRect(0,0,W,H);
-  const cols=['255,206,128','255,160,110','255,232,190','190,215,255'];
-  for(let i=0;i<40;i++){const bx=rnd()*W,by=rnd()*H*.55,br=12+rnd()*40,col=cols[i%4],rg=x.createRadialGradient(bx,by,0,bx,by,br);
-    rg.addColorStop(0,`rgba(${col},${.35+rnd()*.35})`);rg.addColorStop(.8,`rgba(${col},${.15+rnd()*.15})`);rg.addColorStop(1,`rgba(${col},0)`);x.fillStyle=rg;x.beginPath();x.arc(bx,by,br,0,7);x.fill()}
-  g=x.createLinearGradient(0,H*.62,0,H);g.addColorStop(0,'#7a5640');g.addColorStop(1,'#2a1c14');x.fillStyle=g;x.fillRect(0,H*.62,W,H*.38);
-  x.fillStyle='rgba(255,220,180,.2)';x.fillRect(0,H*.62,W,3);
-  const ell=(cx,cy,rx,ry,f)=>{x.fillStyle=f;x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill()};
-  ell(600,778,335,72,'rgba(0,0,0,.35)');ell(600,758,320,72,'#e6e0d7');ell(600,752,268,56,'#f3efe8');
-  const cx=600,top=500,bot=700,rx=215,ry=48;
-  g=x.createLinearGradient(cx-rx,0,cx+rx,0);g.addColorStop(0,'#d2b996');g.addColorStop(.38,'#fbf1e2');g.addColorStop(1,'#c4a882');
-  x.fillStyle=g;x.beginPath();x.moveTo(cx-rx,top);x.lineTo(cx-rx,bot);x.ellipse(cx,bot,rx,ry,0,Math.PI,0,true);x.lineTo(cx+rx,top);x.closePath();x.fill();
-  x.fillStyle='#c23a4d';x.beginPath();x.moveTo(cx-rx,592);x.ellipse(cx,592,rx,ry,0,Math.PI,0,true);x.lineTo(cx+rx,608);x.ellipse(cx,608,rx,ry,0,0,Math.PI,false);x.closePath();x.fill();
-  ell(cx,top,rx,ry,'#fff8ee');
-  const berries=[];for(let k=0;k<10;k++){const a=k/10*Math.PI*2+.3;berries.push([cx+Math.cos(a)*rx*.78,top+Math.sin(a)*ry*.68])}
-  const berry=([bx,by])=>{const rg=x.createRadialGradient(bx-7,by-8,2,bx,by,24);rg.addColorStop(0,'#ff7a88');rg.addColorStop(1,'#a90f28');x.fillStyle=rg;x.beginPath();x.arc(bx,by,21,0,7);x.fill();x.fillStyle='#3f8a3a';x.beginPath();x.ellipse(bx,by-19,9,4,0,0,7);x.fill()};
-  berries.filter(b=>b[1]<top).forEach(berry);
-  for(const [kx,ky] of [[cx-72,top-4],[cx,top-14],[cx+72,top-2]]){
-    x.fillStyle='#8ccbea';x.fillRect(kx-7,ky-92,14,92);x.fillStyle='rgba(255,255,255,.75)';for(let j=0;j<5;j++)x.fillRect(kx-7,ky-88+j*18,14,6);
-    const fg2=x.createRadialGradient(kx,ky-112,0,kx,ky-112,46);fg2.addColorStop(0,'rgba(255,200,90,.6)');fg2.addColorStop(1,'rgba(255,170,60,0)');x.fillStyle=fg2;x.beginPath();x.arc(kx,ky-112,46,0,7);x.fill();
-    ell(kx,ky-110,7,17,'#ffcf6a');ell(kx,ky-106,3.5,9,'#fffbe8');
-  }
-  berries.filter(b=>b[1]>=top).forEach(berry);
-  return c;
-}
-
-function fmtV(k,v){
-  if(k==='contrast'||k==='sat'||k==='amt')return Math.round(v*100)+'%';
-  if(k==='temp'){const n=Math.round(Math.abs(v)*100);return n===0?'0':(v<0?'冷 ':'暖 ')+n}
-  return String(Math.round(v*100));
-}
-function sync(){
-  for(const [k,,mn,mx] of S){const el=$('s-'+k);el.value=st.P[k];el.style.setProperty('--p',((st.P[k]-mn)/(mx-mn)*100)+'%');$('o-'+k).textContent=fmtV(k,st.P[k])}
-  document.querySelectorAll('.pre').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===st.preset)));
-  $('tuneTag').textContent=st.preset==='custom'?'自訂中':'';
-  const lit=st.P.flash>0||st.P.dark>0;pt.hidden=!lit;
-  $('note').textContent=(isSample?'範例照片・':'')+(lit?'點照片移動閃光':'整張照片一起調色');
-  $('stOn').checked=st.on;$('stFmt').value=st.fmt;$('stDate').disabled=!st.on;$('stFmt').disabled=!st.on;
-}
-let toastT=0;
-function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
-const busy=on=>{$('busy').hidden=!on};
-
-$('presets').innerHTML=PRE.map(p=>`<button class="pre" type="button" data-id="${p.id}" aria-pressed="false"><canvas width="4" height="3"></canvas><span>${p.name}</span></button>`).join('');
-$('sliders').innerHTML=S.map(([k,l,mn,mx,sp])=>`<div class="sl"><div class="sl-h"><label for="s-${k}">${l}</label><output class="num" id="o-${k}"></output></div><input type="range" id="s-${k}" min="${mn}" max="${mx}" step="${sp}"></div>`).join('');
-
-$('presets').addEventListener('click',e=>{const b=e.target.closest('.pre');if(!b)return;const p=PRE.find(q=>q.id===b.dataset.id);st.P={...p.p};st.preset=st.last=p.id;st.look=p.look;sync();schedule();store()});
-$('sliders').addEventListener('input',e=>{const el=e.target;if(el.type!=='range')return;const k=el.id.slice(2);st.P[k]=+el.value;st.preset='custom';sync();schedule(false);store()});
-$('sliders').addEventListener('change',e=>{if(e.target.type==='range')schedule(true)});
-$('reset').addEventListener('click',()=>{const p=PRE.find(q=>q.id===st.last)||PRE[0];st.P={...p.p};st.preset=p.id;st.look=p.look;sync();schedule();store()});
-$('stOn').addEventListener('change',e=>{st.on=e.target.checked;sync();schedule();store()});
-$('stFmt').addEventListener('change',e=>{st.fmt=e.target.value;schedule();store()});
-$('stDate').addEventListener('input',schedule);
-
-view.addEventListener('click',e=>{
-  const r=view.getBoundingClientRect();if(!r.width)return;
-  fx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));fy=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
-  pt.classList.add('live');clearTimeout(ptT);ptT=setTimeout(()=>pt.classList.remove('live'),1600);
-  schedule();clearTimeout(thT);thT=setTimeout(thumbs,250);
-});
-const ro=new ResizeObserver(placePt);ro.observe(view);
-
-const cmp=$('cmp');
-const showOrig=on=>{cmpOn=on;$('origTag').hidden=!on;pt.style.visibility=on?'hidden':'';if(on&&B)vx.drawImage(B.canvas,0,0);else draw()};
-cmp.addEventListener('pointerdown',e=>{e.preventDefault();showOrig(true)});
-for(const t of ['pointerup','pointerleave','pointercancel'])cmp.addEventListener(t,()=>{if(cmpOn)showOrig(false)});
-cmp.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!cmpOn){e.preventDefault();showOrig(true)}});
-cmp.addEventListener('keyup',()=>{if(cmpOn)showOrig(false)});
-cmp.addEventListener('contextmenu',e=>e.preventDefault());
-
-async function loadFile(f){
-  if(!f||!/^image\//.test(f.type||'image/'))return toast('請選擇照片檔');
-  busy(true);await frame();
-  const url=URL.createObjectURL(f),img=new Image();
-  try{img.src=url;await img.decode()}catch(err){busy(false);URL.revokeObjectURL(url);return toast('這張照片打不開，換一張試試')}
-  if(srcURL)URL.revokeObjectURL(srcURL);srcURL=url;
-  fx=.5;fy=.45;$('stDate').value=iso(new Date(f.lastModified||Date.now()));
-  isSample=false;
-  try{setSource(img);sync()}catch(err){toast('照片太大，處理失敗')}
-  busy(false);
-  if(st.P.flash>0||st.P.dark>0){pt.classList.add('live');clearTimeout(ptT);ptT=setTimeout(()=>pt.classList.remove('live'),2600);toast('點臉或主體，把閃光對準它')}
-}
-$('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)loadFile(f);e.target.value=''});
-document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)loadFile(f)});
-
-async function exportBlob(){
-  const F=makeBuf(src,2400),c=mk(F.W,F.H),x=c.getContext('2d'),o=x.createImageData(F.W,F.H);
-  render(F,st.P,o,fx,fy,st.look);x.putImageData(o,0,0);if(st.on)drawStamp(x,F.W,F.H,stampText());
-  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',.92));
-}
-const fname=()=>{const d=new Date();return `G12_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`};
-let sheetURL='',sheetFile=null;
-function openSheet(blob,name,outside){
-  if(sheetURL)URL.revokeObjectURL(sheetURL);sheetURL=URL.createObjectURL(blob);
-  $('sheetImg').src=sheetURL;sheetFile=new File([blob],name,{type:'image/jpeg'});
-  const canShare=outside&&navigator.canShare&&navigator.canShare({files:[sheetFile]});
-  $('shareBtn').hidden=!canShare;const a=$('dlLink');a.hidden=!outside;a.href=sheetURL;a.download=name;
-  $('sheet').hidden=false;
-}
-$('closeSheet').addEventListener('click',()=>{$('sheet').hidden=true});
-$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
-$('shareBtn').addEventListener('click',async()=>{try{await navigator.share({files:[sheetFile]})}catch(e){}});
-
-$('save').addEventListener('click',async()=>{
-  if(!src)return;const btn=$('save');btn.disabled=true;btn.textContent='處理中…';busy(true);await frame();
-  let blob=null;try{blob=await exportBlob()}catch(e){}
-  btn.disabled=false;btn.textContent='儲存照片';busy(false);
-  if(!blob)return toast('處理失敗，換張小一點的照片試試');
-  const name=fname();
-  if(dl){
-    try{await dl.save({filename:name,data:blob});return toast('已儲存')}
-    catch(e){const c=e&&e.code;if(c==='declined')return toast('已取消');if(c==='rate_limited')return toast('請稍候再按一次')}
-    return openSheet(blob,name,false);
-  }
-  const inClaude=!!(window.claude&&window.claude.use);
-  if(!inClaude){
-    try{const file=new File([blob],name,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}
-    catch(e){if(e&&e.name==='AbortError')return}
-  }
-  openSheet(blob,name,!inClaude);
-});
-
-(async()=>{try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){dl=null}})();
-
-$('stDate').value=iso(new Date());
-sync();
-setSource(sample());
-}
+download.addEventListener('click',()=>{if(!img)return;const a=document.createElement('a');a.download='G7X-flash-look.jpg';a.href=canvas.toDataURL('image/jpeg',.94);a.click();});
+syncLabels();
 </script>
 </body>
 </html>
